@@ -102,13 +102,13 @@ export default function HolidayManager({month,dates=[],names={},onSaved,disabled
         </div>
         {draft.length>0&&<section className="holiday-name-section">
           <strong>Holiday names (optional)</strong>
-          <p className="muted">Leave blank for a regular holiday, or enter a special occasion name.</p>
+          <p className="muted">Leave blank for a regular holiday, or enter a custom holiday name.</p>
           <div className="holiday-name-list">{draft.map(date=><label key={date} className="holiday-name-row">
             <span>{Number(date.slice(-2))} {new Date(year,monthNumber-1,1).toLocaleString('en',{month:'short'})}</span>
             <input type="text" maxLength={100} placeholder="e.g. Christmas Day" value={draftNames[date]||''} onChange={event=>setDraftNames(current=>({...current,[date]:event.target.value}))}/>
           </label>)}</div>
         </section>}
-        <div className="holiday-key"><span><i/>Holiday</span><span><i className="named"/>Named occasion</span></div>
+        <div className="holiday-key"><span><i/>Holiday</span><span><i className="named"/>Custom holiday</span></div>
         <p className="muted holiday-help">Both types mark the location closed and block new PTO/leave requests and notes. Existing records remain visible.</p>
         {message&&<p className="message error-message">{message}</p>}
         <div className="actions">
