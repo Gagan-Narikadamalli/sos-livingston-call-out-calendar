@@ -7,7 +7,6 @@ import {WEEKDAYS,DAY_NAMES,parseScheduleTime,formatHours,scheduleCategory} from 
 const dayName=day=>DAY_NAMES[WEEKDAYS.indexOf(day)];
 const categoryName=row=>({bt:'BT',bcba:'BCBA',intern:'Intern',managerhr:'Manager/HR'}[scheduleCategory(row)]);
 const decimal=value=>value.toLocaleString('en-US',{maximumFractionDigits:2});
-const dateLabel=value=>{const date=String(value||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return date;const [year,month,day]=date.split('-');return month+'/'+day+'/'+year;};
 function Shortage({value}){return <span className={`summary-badge ${value?'summary-badge-short':'summary-badge-ok'}`}>{value}</span>;}
 function CoverageBalance({value}){
  const status=value<0?'Shortage':value>0?'Surplus':'Balanced';
@@ -48,7 +47,7 @@ export default function OverallScheduleSummary({onUnauthorized,location}){
   <div className="card summary-stat summary-stat-staff"><span className="summary-stat-label">STAFF ROSTER</span><h3>Total employees</h3><strong>{activeEmployees.length}</strong><p>Currently active BT, BCBA, interns, and Manager/HR</p></div>
   <div className="card summary-stat summary-stat-clients"><span className="summary-stat-label">CLIENT ROSTER</span><h3>Total clients / kids</h3><strong>{activeCenterClients.length}</strong><p>Currently active in-center clients</p></div>
   <div className="card summary-stat summary-stat-coverage"><span className="summary-stat-label">BT ONLY · 10% CALL-OUTS</span><h3>Average BT shortage</h3><CoverageBalance value={averageCoverageBalance(days)}/><p>Weekly average</p></div>
-  <div className="card summary-stat summary-stat-future"><span className="summary-stat-label">BT ONLY · NEXT 30 DAYS</span><h3>Future BT shortage</h3><CoverageBalance value={futureForecast?.balance||0}/><p>Projected as of {dateLabel(futureForecast?.projectionDate)}</p></div>
+  <div className="card summary-stat summary-stat-future"><span className="summary-stat-label">BT ONLY · NEXT 30 DAYS</span><h3>Future BT shortage</h3><CoverageBalance value={futureForecast?.balance||0}/></div>
   <div className="card summary-stat summary-stat-coverage"><span className="summary-stat-label">BT + INTERNS · 10% CALL-OUTS</span><h3>Average BT + intern coverage</h3><CoverageBalance value={averageCoverageBalance(days,'withInterns')}/><p>Weekly average</p></div>
   <div className="card summary-stat"><span className="summary-stat-label">WEEKLY HOURS</span><h3>Total staff hours</h3><strong>{formatHours(hours.staffMinutes)}</strong><p>All categories · Max 40 hrs per employee per week</p></div>
   <div className="card summary-stat summary-stat-clients"><span className="summary-stat-label">WEEKLY CLIENT HOURS</span><h3>Total client hours</h3><strong>{formatHours(hours.clientMinutes)}</strong><p>In-center client scheduled hours</p></div>
