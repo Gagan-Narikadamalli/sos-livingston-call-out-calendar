@@ -608,3 +608,9 @@ main.schedule-page.grouped-schedule-page{width:100%;max-width:none;margin:0;padd
 .schedule-sections .schedule-display-section .schedule-manager-table td:nth-child(16){
   width:190px!important;min-width:190px!important;
 }
+
+.overall-summary .summary-coverage-value{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.overall-summary .summary-coverage-status{font-size:15px;font-weight:800;line-height:1.2}
+.overall-summary .summary-coverage-shortage{color:#b91c1c}
+.overall-summary .summary-coverage-surplus{color:#166534}
+.overall-summary .summary-coverage-balanced{color:#64748b}

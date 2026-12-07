@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {hasScheduledHours,qualifiesForCoverage,summarizeSchedules,averageDailyMetrics,averageBtShortage,futureBtShortage,weeklyHourMetrics,cappedWeeklyStaffMinutes,invalidScheduleEntries} from '../lib/schedule-summary.mjs';
+import {hasScheduledHours,qualifiesForCoverage,summarizeSchedules,averageDailyMetrics,averageBtShortage,averageCoverageBalance,futureBtShortage,weeklyHourMetrics,cappedWeeklyStaffMinutes,invalidScheduleEntries} from '../lib/schedule-summary.mjs';
 import {parseScheduleTime,normalizedScheduleTime,serializeRanges} from '../lib/schedule-time.mjs';
 test('blank/off days are not availability; malformed times are flagged',()=>{
  for(const value of ['',null,'  ','Off','N/A','—','---','PTO','not working'])assert.equal(hasScheduledHours(value),false);
@@ -183,4 +183,23 @@ test('future BT projection rounds the projected five-day average to the nearest 
  const forecast=futureBtShortage(employees,clients,{startDate:'2026-11-01',periodDays:30});
  assert.equal(forecast.days.reduce((sum,day)=>sum+day.shortage,0)/5,0.6);
  assert.equal(forecast.shortage,1);
+});
+
+test('net coverage cards distinguish shortages, surpluses and balance using all weekdays',()=>{
+ const weekdays={monday:'9-5',tuesday:'9-5',wednesday:'9-5',thursday:'9-5',friday:'9-5'};
+ const staff=[...Array.from({length:3},()=>({category:'BT',...weekdays})),{category:'Intern',...weekdays},{category:'BCBA',...weekdays}];
+ const clients=Array.from({length:3},()=>({...weekdays}));
+ assert.equal(averageCoverageBalance(summarizeSchedules(staff,clients)),-1);
+ assert.equal(averageCoverageBalance(summarizeSchedules(staff,clients),'withInterns'),0);
+ assert.equal(averageCoverageBalance(summarizeSchedules(staff,clients.slice(0,1))),1);
+ assert.equal(averageCoverageBalance([{btOnly:{surplus:2,shortage:0}},{btOnly:{surplus:0,shortage:1}}]),0.5);
+ assert.equal(averageCoverageBalance([]),0);
+});
+test('forecast uses roster active on projection date including new starters, excluding later starters, expired and held staff',()=>{
+ const weekdays={monday:'9-5',tuesday:'9-5',wednesday:'9-5',thursday:'9-5',friday:'9-5'};
+ const staff=[{...weekdays},{...weekdays,start_date:'2027-01-05'},{...weekdays,start_date:'2027-01-06'},{...weekdays,end_date:'2027-01-04'},{...weekdays,on_hold:true},{...weekdays,end_date:'2027-01-05'}];
+ const result=futureBtShortage(staff,[{...weekdays}],{startDate:'2026-12-07',periodDays:30});
+ assert.equal(result.projectionDate,'2027-01-05');
+ assert.ok(result.days.every(day=>day.staff===3));
+ assert.equal(result.balance,1);
 });

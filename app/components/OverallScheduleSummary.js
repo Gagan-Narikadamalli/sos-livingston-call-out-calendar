@@ -2,13 +2,17 @@
 import {useEffect,useState} from 'react';
 import ScheduleExportButton from './ScheduleExportButton';
 import {apiRequest} from '../../lib/client-api';
-import {summarizeSchedules,averageDailyMetrics,averageBtShortage,futureBtShortage,weeklyHourMetrics,invalidScheduleEntries,isCenterClient,isActiveOnDate,isOnHold,currentScheduleDateKey} from '../../lib/schedule-summary.mjs';
+import {summarizeSchedules,averageDailyMetrics,averageCoverageBalance,futureBtShortage,weeklyHourMetrics,invalidScheduleEntries,isCenterClient,isActiveOnDate,isOnHold,currentScheduleDateKey} from '../../lib/schedule-summary.mjs';
 import {WEEKDAYS,DAY_NAMES,parseScheduleTime,formatHours,scheduleCategory} from '../../lib/schedule-time.mjs';
 const dayName=day=>DAY_NAMES[WEEKDAYS.indexOf(day)];
 const categoryName=row=>({bt:'BT',bcba:'BCBA',intern:'Intern',managerhr:'Manager/HR'}[scheduleCategory(row)]);
 const decimal=value=>value.toLocaleString('en-US',{maximumFractionDigits:2});
 const dateLabel=value=>{const date=String(value||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return date;const [year,month,day]=date.split('-');return month+'/'+day+'/'+year;};
 function Shortage({value}){return <span className={`summary-badge ${value?'summary-badge-short':'summary-badge-ok'}`}>{value}</span>;}
+function CoverageBalance({value}){
+ const status=value<0?'Shortage':value>0?'Surplus':'Balanced';
+ return <div className="summary-coverage-value"><strong>{decimal(Math.abs(value))}</strong><span className={'summary-coverage-status summary-coverage-'+status.toLowerCase()}>{status}</span></div>;
+}
 function SummaryTable({headers,children}){return <div className="schedule-group-table-wrap"><table className="schedule-group-table"><thead><tr>{headers.map(label=><th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{children}</tbody></table></div>;}
 function CoverageSection({days,includeInterns=false}){
  const key=includeInterns?'withInterns':'btOnly';
@@ -43,8 +47,9 @@ export default function OverallScheduleSummary({onUnauthorized,location}){
  <div className="summary-totals summary-totals-with-clients">
   <div className="card summary-stat summary-stat-staff"><span className="summary-stat-label">STAFF ROSTER</span><h3>Total employees</h3><strong>{activeEmployees.length}</strong><p>Currently active BT, BCBA, interns, and Manager/HR</p></div>
   <div className="card summary-stat summary-stat-clients"><span className="summary-stat-label">CLIENT ROSTER</span><h3>Total clients / kids</h3><strong>{activeCenterClients.length}</strong><p>Currently active in-center clients</p></div>
-  <div className="card summary-stat summary-stat-coverage"><span className="summary-stat-label">BT ONLY · 10% CALL-OUTS</span><h3>Average BT shortage</h3><strong>{decimal(averageBtShortage(days))}</strong><p>Current weekly pattern · active roster today</p></div>
-  <div className="card summary-stat summary-stat-future"><span className="summary-stat-label">BT ONLY · NEXT 30 DAYS</span><h3>Future BT shortage</h3><strong>{futureForecast?.shortage||0}</strong><p>Projected weekly roster on {dateLabel(futureForecast?.projectionDate)} · 10% call-outs rounded up · whole-person shortage</p></div>
+  <div className="card summary-stat summary-stat-coverage"><span className="summary-stat-label">BT ONLY · 10% CALL-OUTS</span><h3>Average BT shortage</h3><CoverageBalance value={averageCoverageBalance(days)}/><p>Net Monday–Friday average · active roster today</p></div>
+  <div className="card summary-stat summary-stat-future"><span className="summary-stat-label">BT ONLY · NEXT 30 DAYS</span><h3>Future BT shortage</h3><CoverageBalance value={futureForecast?.balance||0}/><p>Net weekly average for roster active on {dateLabel(futureForecast?.projectionDate)} · 10% call-outs rounded up daily</p></div>
+  <div className="card summary-stat summary-stat-coverage"><span className="summary-stat-label">BT + INTERNS · 10% CALL-OUTS</span><h3>Average BT + intern coverage</h3><CoverageBalance value={averageCoverageBalance(days,'withInterns')}/><p>Net Monday–Friday average · same daily coverage table</p></div>
   <div className="card summary-stat"><span className="summary-stat-label">WEEKLY HOURS</span><h3>Total staff hours</h3><strong>{formatHours(hours.staffMinutes)}</strong><p>All categories · Max 40 hrs per employee per week</p></div>
   <div className="card summary-stat summary-stat-clients"><span className="summary-stat-label">WEEKLY CLIENT HOURS</span><h3>Total client hours</h3><strong>{formatHours(hours.clientMinutes)}</strong><p>In-center client scheduled hours</p></div>
   <div className="card summary-stat summary-stat-supervisor"><span className="summary-stat-label">20% SUPERVISION</span><h3>Supervisor hours</h3><strong>{formatHours(hours.supervisorMinutes)}</strong><p>20% of total in-center client hours</p></div>
