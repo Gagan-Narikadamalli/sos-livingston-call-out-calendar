@@ -255,12 +255,12 @@
   }
 }
 
-/* Named closures use gold, keeping ordinary holidays in slate. */
-.calendar .day.holiday.named-holiday{background:#fff4d6;border-color:#b7791f;box-shadow:inset 0 0 0 2px #b7791f}
-.calendar .day.holiday.named-holiday .daytop>b{color:#783f10}
-.calendar .day.today.holiday.named-holiday{box-shadow:inset 0 0 0 3px #b7791f}
-.holiday-label.named{background:#92520c;color:#fff;overflow-wrap:anywhere;letter-spacing:.2px}
-.holiday-picker-day.selected.named,.holiday-picker-day.selected.named:hover{background:#92520c;border-color:#92520c;color:#fff}
+/* Custom holidays use lavender, keeping ordinary holidays in slate. */
+.calendar .day.holiday.named-holiday{background:#f1e6fa;border-color:#8b4bb3;box-shadow:inset 0 0 0 2px #8b4bb3}
+.calendar .day.holiday.named-holiday .daytop>b{color:#51216e}
+.calendar .day.today.holiday.named-holiday{box-shadow:inset 0 0 0 3px #8b4bb3}
+.holiday-label.named{background:#6b2e91;color:#fff;overflow-wrap:anywhere;letter-spacing:.2px}
+.holiday-picker-day.selected.named,.holiday-picker-day.selected.named:hover{background:#6b2e91;border-color:#6b2e91;color:#fff}
 .holiday-modal{max-height:92vh;overflow-y:auto}
 .holiday-name-section{border-top:1px solid var(--line);padding-top:12px}
 .holiday-name-section p{font-size:13px;margin:4px 0 8px}
@@ -270,4 +270,4 @@
 .holiday-key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#475569}
 .holiday-key span{display:flex;align-items:center;gap:6px}
 .holiday-key i{width:14px;height:14px;border-radius:3px;background:#26364b}
-.holiday-key i.named{background:#92520c}
+.holiday-key i.named{background:#6b2e91}
