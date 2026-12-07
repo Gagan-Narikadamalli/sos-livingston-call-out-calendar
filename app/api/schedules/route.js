@@ -5,6 +5,7 @@ import {withApiErrors} from '../../../lib/api';
 import {authorized,calendarAuthorized} from '../../../lib/auth';
 import {db} from '../../../lib/db';
 import {writeAudit} from '../../../lib/audit-log';
+import {expireEmployees} from '../../../lib/expire-employees';
 
 const kinds=new Set(['employee','client']);
 const no=()=>NextResponse.json({error:'Unauthorized'},{status:401});
@@ -105,6 +106,7 @@ async function handleGET(req){
   if(!kind)return NextResponse.json({error:'Invalid schedule type.'},{status:400});
   const sql=await db();
   await ensureScheduleTable(sql);
+  await expireEmployees(sql);
   const rows=await sql`
     select id,schedule_kind,category,first_name,last_name,assigned_to,
       monday,tuesday,wednesday,thursday,friday,start_date,end_date,notes,phone_number,email,secondary_email,secondary_contact,day_colors,display_order,created_at,updated_at,finalized_at,on_hold
