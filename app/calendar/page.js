@@ -50,6 +50,7 @@ export default function TeamCalendar(){
   const [entries,setEntries]=useState([]);
   const [notes,setNotes]=useState([]);
   const [holidays,setHolidays]=useState([]);
+  const [holidayNames,setHolidayNames]=useState({});
   const [message,setMessage]=useState('');
   const [activeFilter,setActiveFilter]=useState('');
   const [loadedMonth,setLoadedMonth]=useState('');
@@ -117,6 +118,7 @@ export default function TeamCalendar(){
       setEntries(data.entries);
       setNotes(data.notes);
       setHolidays(data.holidays||[]);
+      setHolidayNames(data.holidayNames||{});
       setLoadedMonth(monthKey(month));
     }catch(error){
       if(current!==loadId.current)return;
@@ -204,9 +206,10 @@ export default function TeamCalendar(){
           const date=day?`${monthKey(month)}-${pad(day)}`:'';
           const isToday=date===todayKey;
           const isHoliday=holidays.includes(date);
-          return <div className={`day${isToday?' today':''}${isHoliday?' holiday':''}`} data-day={day||undefined} key={index}>{day&&<>
+          const holidayName=isHoliday?holidayNames[date]||'':'';
+          return <div className={`day${isToday?' today':''}${isHoliday?' holiday':''}${holidayName?' named-holiday':''}`} data-day={day||undefined} key={index}>{day&&<>
             <div className="daytop"><b>{day}</b></div>
-            {isHoliday&&<div className="holiday-label">HOLIDAY</div>}
+            {isHoliday&&<div className={`holiday-label${holidayName?' named':''}`}>{holidayName||'HOLIDAY'}</div>}
             {entries
               .filter(entry=>entry.event_date===date&&entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))
               .map(entry=><div className={`event ${entry.submitter_type.toLowerCase()} request${isNew(entry.submitted_at)?' recent':''}`} key={'e'+entry.id}>

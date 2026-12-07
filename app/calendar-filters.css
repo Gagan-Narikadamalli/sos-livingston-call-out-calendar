@@ -254,3 +254,20 @@
     overflow:auto;
   }
 }
+
+/* Named closures use gold, keeping ordinary holidays in slate. */
+.calendar .day.holiday.named-holiday{background:#fff4d6;border-color:#b7791f;box-shadow:inset 0 0 0 2px #b7791f}
+.calendar .day.holiday.named-holiday .daytop>b{color:#783f10}
+.calendar .day.today.holiday.named-holiday{box-shadow:inset 0 0 0 3px #b7791f}
+.holiday-label.named{background:#92520c;color:#fff;overflow-wrap:anywhere;letter-spacing:.2px}
+.holiday-picker-day.selected.named,.holiday-picker-day.selected.named:hover{background:#92520c;border-color:#92520c;color:#fff}
+.holiday-modal{max-height:92vh;overflow-y:auto}
+.holiday-name-section{border-top:1px solid var(--line);padding-top:12px}
+.holiday-name-section p{font-size:13px;margin:4px 0 8px}
+.holiday-name-list{display:grid;gap:8px;max-height:200px;overflow-y:auto;padding:2px}
+.holiday-name-row{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;align-items:center;margin:0}
+.holiday-name-row input{width:100%;min-width:0;font-size:14px;padding:8px}
+.holiday-key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#475569}
+.holiday-key span{display:flex;align-items:center;gap:6px}
+.holiday-key i{width:14px;height:14px;border-radius:3px;background:#26364b}
+.holiday-key i.named{background:#92520c}

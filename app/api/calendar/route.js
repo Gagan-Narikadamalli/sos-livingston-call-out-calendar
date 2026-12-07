@@ -30,7 +30,7 @@ async function handleGET(req){
       order by event_date,created_at
     `,
     sql`
-      select event_date::text
+      select event_date::text,holiday_name
       from calendar_holidays
       where event_date>=${month+'-01'}::date
         and event_date<(${month+'-01'}::date+interval '1 month')
@@ -38,7 +38,7 @@ async function handleGET(req){
     `,
   ]);
 
-  return NextResponse.json({entries,notes,holidays:holidayRows.map(row=>row.event_date)});
+  return NextResponse.json({entries,notes,holidays:holidayRows.map(row=>row.event_date),holidayNames:Object.fromEntries(holidayRows.filter(row=>row.holiday_name).map(row=>[row.event_date,row.holiday_name]))});
 }
 
 export const GET=withApiErrors(handleGET);

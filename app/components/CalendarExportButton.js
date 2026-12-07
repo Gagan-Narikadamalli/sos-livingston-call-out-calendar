@@ -17,7 +17,7 @@ export default function CalendarExportButton(props){
     let entries,notes,holidayData;
     if(props.manager){[entries,notes,holidayData]=await Promise.all([apiRequest('/api/manager?month='+month),apiRequest('/api/notes?month='+month),apiRequest('/api/holidays?month='+month)]);}
     else{const [result,holidayResult]=await Promise.all([apiRequest('/api/calendar?month='+month),apiRequest('/api/holidays?month='+month)]);entries=result.entries;notes=result.notes;holidayData=holidayResult;}
-    data.push({month,entries:props.filterEntries(entries),notes:props.filterNotes(notes),holidays:holidayData.dates||[]});
+    data.push({month,entries:props.filterEntries(entries),notes:props.filterNotes(notes),holidays:holidayData.dates||[],holidayNames:holidayData.names||{}});
    }
    setProgress('Creating Excel…');
    const {downloadCalendarRangeExcel}=await import('../../lib/calendar-excel.mjs');
