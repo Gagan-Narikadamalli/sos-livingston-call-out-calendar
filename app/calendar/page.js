@@ -213,8 +213,8 @@ export default function TeamCalendar(){
             {entries
               .filter(entry=>entry.event_date===date&&entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))
               .map(entry=><div className={`event ${entry.submitter_type.toLowerCase()} request${isNew(entry.submitted_at)?' recent':''}`} key={'e'+entry.id}>
-                <small>Employee Note{isNew(entry.submitted_at)?' · New':''}</small>
-                {entry.name} — {entry.request_type}
+                <small><span>Employee Note</span><span className="event-tags">{isNew(entry.submitted_at)&&<span className="new-tag">★ New</span>}<span className="request-tag">Request</span></span></small>
+                <span className="event-summary">{entry.name} —&nbsp;{entry.request_type}</span>
               </div>)}
             {notes
               .filter(note=>note.event_date===date&&noteMatchesFilter(note,activeFilter))
@@ -222,8 +222,8 @@ export default function TeamCalendar(){
                 const category=noteCategory(note);
                 const categoryClass=category==='Parent/Client Note'?'parent-note':category==='Employee Note'?'employee-note':'manager-note';
                 return <div className={`event note ${categoryClass}${isNew(note.created_at)?' recent':''}`} key={'n'+note.id}>
-                  <small>{category}{isNew(note.created_at)?' · New':''}</small>
-                  {note.title} — {note.note_type}
+                  <small><span>{category}</span>{isNew(note.created_at)&&<span className="event-tags"><span className="new-tag">★ New</span></span>}</small>
+                  <span className="event-summary">{note.title} —&nbsp;{note.note_type}</span>
                 </div>;
               })}
           </>}</div>;

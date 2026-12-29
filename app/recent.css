@@ -26,49 +26,64 @@
   text-shadow:0 1px 1px #0002
 }
 
-.event.recent {
-  position:relative;
-  padding-right:76px
+/* Give the month grid room without stretching the forms above it. */
+@media (min-width:801px) {
+  main.manager > :is(.week,.calendar) {
+    margin-inline:min(0px,calc((1160px - 94vw) / 2));
+    grid-template-columns:repeat(7,minmax(0,1fr))
+  }
+  .calendar .day { padding:clamp(3px,.4vw,8px) }
 }
-.event.recent::after {
-  content:'★ New';
-  position:absolute;
-  top:6px;
-  right:7px;
-  padding:3px 7px;
-  border:1px solid #d5a4aa;
-  border-radius:999px;
-  background:#fff8f8;
-  color:#963f4b;
-  box-shadow:0 1px 3px #0002;
-  font-size:10px;
-  font-weight:800;
-  line-height:1.15;
-  letter-spacing:.01em;
-  white-space:nowrap;
-  pointer-events:none
+.calendar .day,.calendar .event {
+  min-width:0;
+  overflow-wrap:anywhere
 }
-
-/* The JSX still contains "· New" for recent items; replace that line visually
-   with the normal category label because the badge now carries the New status. */
-.event.recent > small {
-  font-size:0
+.calendar .event {
+  padding:6px;
+  line-height:1.25;
+  border-radius:8px;
+  text-align:left
 }
-.event.recent > small::before {
+.calendar .event > small {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:2px 4px;
   font-size:11px;
-  line-height:1.2;
-  font-weight:700
+  line-height:1.25;
+  font-weight:700;
+  margin-bottom:2px
 }
-.event.employee.recent > small::before,
-.event.note.employee-note.recent > small::before {
-  content:'Employee Note'
+.event .event-tags {
+  display:flex;
+  flex-wrap:wrap;
+  gap:3px;
+  margin-left:auto
 }
-.event.parent.recent > small::before,
-.event.note.parent-note.recent > small::before {
-  content:'Parent/Client Note'
+.event-tags > span {
+  padding:1px 4px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:700;
+  white-space:nowrap
 }
-.event.note.manager-note.recent > small::before {
-  content:'Manager Note'
+.event-tags .new-tag {
+  background:#fff8f8;
+  border:1px solid #d5a4aa;
+  color:#963f4b
+}
+.event-tags .request-tag {
+  background:#8b3a49;
+  border:1px solid #6f2532;
+  color:#fff
+}
+.event .event-summary {
+  display:block;
+  text-wrap:pretty
+}
+@media (min-width:801px) and (max-width:1359px) {
+  .calendar .event { padding:5px 4px; font-size:12px }
+  .calendar .daytop { flex-wrap:wrap }
 }
 
 /* Keep button hover states in the same category palette. */
@@ -98,40 +113,4 @@ button.event.note.employee-note.recent:hover {
 /* Edit/add modals always sit above calendar badges and event decorations. */
 .overlay {
   z-index:1000
-}
-
-
-/* Employee form submissions keep a permanent Request tag. */
-.event.request {
-  position:relative;
-  padding-right:82px
-}
-.event.request::before {
-  content:'Request';
-  position:absolute;
-  top:6px;
-  right:7px;
-  padding:3px 7px;
-  border:1px solid #6f2532;
-  border-radius:999px;
-  background:#8b3a49;
-  color:#fff;
-  box-shadow:0 1px 3px #0001;
-  font-size:10px;
-  font-weight:800;
-  line-height:1.15;
-  letter-spacing:.01em;
-  white-space:nowrap;
-  pointer-events:none
-}
-.event.request.recent {
-  min-height:58px
-}
-/* Fresh requests show New first and Request underneath.
-   When New expires after 24 hours, Request returns to the top automatically. */
-.event.request.recent::before {
-  top:28px
-}
-.event.request.recent::after {
-  top:6px
 }

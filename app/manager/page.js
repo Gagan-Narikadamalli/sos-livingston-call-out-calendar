@@ -379,8 +379,8 @@ export default function Manager(){
             {entries
               .filter(entry=>entry.event_date===date&&entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))
               .map(entry=><button className={`event ${entry.submitter_type.toLowerCase()} request${isNew(entry.submitted_at)?' recent':''}`} key={'e'+entry.id} onClick={()=>setModal({...entry,kind:'entry'})}>
-                <small>Employee Note{isNew(entry.submitted_at)?' · New':''}</small>
-                {entry.name} — {entry.request_type}
+                <small><span>Employee Note</span><span className="event-tags">{isNew(entry.submitted_at)&&<span className="new-tag">★ New</span>}<span className="request-tag">Request</span></span></small>
+                <span className="event-summary">{entry.name} —&nbsp;{entry.request_type}</span>
               </button>)}
 
             {notes
@@ -398,8 +398,8 @@ export default function Manager(){
                   range_start:note.event_date,
                   range_end:note.event_date,
                 })}>
-                  <small>{category}{isNew(note.created_at)?' · New':''}</small>
-                  {note.title} — {note.note_type}
+                  <small><span>{category}</span>{isNew(note.created_at)&&<span className="event-tags"><span className="new-tag">★ New</span></span>}</small>
+                  <span className="event-summary">{note.title} —&nbsp;{note.note_type}</span>
                 </button>;
               })}
           </>}</div>;
