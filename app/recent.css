@@ -79,7 +79,14 @@
 }
 .event .event-summary {
   display:block;
+  font-weight:700;
   text-wrap:pretty
+}
+.event .event-status {
+  display:block;
+  margin-top:2px;
+  font-size:0.9em;
+  font-weight:500
 }
 @media (min-width:801px) and (max-width:1359px) {
   .calendar .event { padding:5px 4px; font-size:12px }
