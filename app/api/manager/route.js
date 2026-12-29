@@ -31,7 +31,7 @@ async function handleGET(req){
 
   const rows=await sql`
     select id,submitter_type,name,email,request_type,event_date::text,
-      reason,request_group_id,submitted_at,attendance_start,attendance_end
+      reason,request_group_id,submitted_at
     from call_outs
     where event_date>=(${month+'-01'})::date
       and event_date<((${month+'-01'})::date+interval '1 month')
@@ -40,34 +40,10 @@ async function handleGET(req){
   return NextResponse.json(rows);
 }
 
-
-function attendanceTimes(body){
-  const start=String(body.attendance_start??'').trim(),end=String(body.attendance_end??'').trim();
-  const valid=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
-  if(!start&&!end)return {start:null,end:null};
-  if(!valid(start)||!valid(end)||start>=end)return null;
-  return {start,end};
-}
-async function handlePOST(req){
-  if(!authorized(req))return no();
-  const b=await req.json(),v=validateEntry(b,{enforceAdvance:false,allowParent:true}),times=attendanceTimes(b);
-  if(typeof v==='string')return NextResponse.json({error:v},{status:400});
-  if(!times)return NextResponse.json({error:'Choose a valid attendance start and end time.'},{status:400});
-  const sql=await db();
-  const blocked=await findHolidayDates(sql,[v.event_date]);
-  if(blocked.length)return NextResponse.json({error:holidayConflictMessage(blocked)},{status:400});
-  const rows=await sql`insert into call_outs(submitter_type,name,email,request_type,event_date,reason,attendance_start,attendance_end)
-    values(${v.submitter_type},${v.name},${v.email||null},${v.request_type},${v.event_date},${v.reason||''},${times.start},${times.end}) returning id`;
-  await writeAudit(sql,{action:'add',entityType:'call_out',entityId:rows[0].id,summary:'Added manager attendance request',details:{date:v.event_date,requestType:v.request_type}});
-  return NextResponse.json({ok:true});
-}
-
 async function handlePATCH(req){
   if(!authorized(req))return no();
   const b=await req.json();
   const v=validateEntry(b,{enforceAdvance:false,allowParent:true});
-  const times=attendanceTimes(b);
-  if(!times)return NextResponse.json({error:'Choose a valid attendance start and end time.'},{status:400});
   if(typeof v==='string')return NextResponse.json({error:v},{status:400});
 
   const sql=await db();
@@ -84,7 +60,7 @@ async function handlePATCH(req){
   const rows=await sql`
     update call_outs
     set submitter_type=${v.submitter_type},name=${v.name},email=${v.email||null},
-        request_type=${v.request_type},event_date=${v.event_date},reason=${v.reason||''},attendance_start=${times.start},attendance_end=${times.end}
+        request_type=${v.request_type},event_date=${v.event_date},reason=${v.reason||''}
     where id=${b.id}
     returning id
   `;
@@ -184,6 +160,5 @@ async function handleDELETE(req){
 }
 
 export const GET=withApiErrors(handleGET);
-export const POST=withApiErrors(handlePOST);
 export const PATCH=withApiErrors(handlePATCH);
 export const DELETE=withApiErrors(handleDELETE);

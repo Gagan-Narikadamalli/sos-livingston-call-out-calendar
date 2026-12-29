@@ -354,8 +354,7 @@ export default function Manager(){
 
       <div className="calendar-controls">
         <div className="legend"><i className="recent"/>New in last 24 hours <i className="employee"/>Employee note <i className="parent-note"/>Parent/Client note <i className="note"/>Manager note</div>
-        <button type="button" className="button" onClick={()=>setModal({kind:'entry',submitter_type:'Employee',name:'',email:'',request_type:'Out',event_date:monthKey(month)+'-01',reason:'',attendance_start:'',attendance_end:''})}>Add attendance change</button>
-        <div className="calendar-filter-export"><CalendarFilters value={activeFilter} onChange={setActiveFilter}/><HolidayManager month={monthKey(month)} dates={holidays} names={holidayNames} disabled={loadedMonth!==monthKey(month)} onSaved={(dates,names)=>{setHolidays(dates);setHolidayNames(names)}}/><CalendarExportButton manager={true} filterEntries={data=>data.filter(entry=>['Employee','Parent'].includes(entry.submitter_type)&&entryMatchesFilter(entry,activeFilter))} filterNotes={data=>data.filter(note=>noteMatchesFilter(note,activeFilter))} month={monthKey(month)} location={LOCATION} entries={entries.filter(entry=>['Employee','Parent'].includes(entry.submitter_type)&&entryMatchesFilter(entry,activeFilter))} notes={notes.filter(note=>noteMatchesFilter(note,activeFilter))} filterLabel={activeFilter?`${activeFilter} filter`:'All calendar events'} disabled={loadedMonth!==monthKey(month)}/></div>
+        <div className="calendar-filter-export"><CalendarFilters value={activeFilter} onChange={setActiveFilter}/><HolidayManager month={monthKey(month)} dates={holidays} names={holidayNames} disabled={loadedMonth!==monthKey(month)} onSaved={(dates,names)=>{setHolidays(dates);setHolidayNames(names)}}/><CalendarExportButton manager={true} filterEntries={data=>data.filter(entry=>entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))} filterNotes={data=>data.filter(note=>noteMatchesFilter(note,activeFilter))} month={monthKey(month)} location={LOCATION} entries={entries.filter(entry=>entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))} notes={notes.filter(note=>noteMatchesFilter(note,activeFilter))} filterLabel={activeFilter?`${activeFilter} filter`:'All calendar events'} disabled={loadedMonth!==monthKey(month)}/></div>
       </div>
 
       <div className="week">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day=><b key={day}>{day}</b>)}</div>
@@ -378,10 +377,10 @@ export default function Manager(){
             {isHoliday&&<div className={`holiday-label${holidayName?' named':''}`}>{holidayName||'HOLIDAY'}</div>}
 
             {entries
-              .filter(entry=>entry.event_date===date&&['Employee','Parent'].includes(entry.submitter_type)&&entryMatchesFilter(entry,activeFilter))
+              .filter(entry=>entry.event_date===date&&entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))
               .map(entry=><button className={`event ${entry.submitter_type.toLowerCase()} request${isNew(entry.submitted_at)?' recent':''}`} key={'e'+entry.id} onClick={()=>setModal({...entry,kind:'entry'})}>
                 <small>Employee Note{isNew(entry.submitted_at)?' · New':''}</small>
-                {entry.name} — {entry.request_type}{entry.attendance_start&&entry.attendance_end?` (${entry.attendance_start}–${entry.attendance_end})`:''}
+                {entry.name} — {entry.request_type}
               </button>)}
 
             {notes
@@ -413,12 +412,9 @@ export default function Manager(){
 
       {modal.kind==='entry'
         ?<>
-          <Field t="Person type"><select value={modal.submitter_type||'Employee'} onChange={e=>setModal({...modal,submitter_type:e.target.value})}><option value="Employee">Employee</option><option value="Parent">Client</option></select></Field>
           <Field t="Name"><input required value={modal.name} onChange={e=>setModal({...modal,name:e.target.value})}/></Field>
           <Field t="Employee email"><input type="email" value={modal.email||''} onChange={e=>setModal({...modal,email:e.target.value})}/></Field>
           <Field t="Request type"><select value={modal.request_type} onChange={e=>setModal({...modal,request_type:e.target.value})}>{[...new Set([...MANAGER_TYPES,modal.request_type].filter(Boolean))].map(value=><option key={value}>{value}</option>)}</select></Field>
-          <Field t="Attendance change start (optional)"><input type="time" value={modal.attendance_start||''} onChange={e=>setModal({...modal,attendance_start:e.target.value})}/></Field>
-          <Field t="Attendance change end (optional)"><input type="time" value={modal.attendance_end||''} onChange={e=>setModal({...modal,attendance_end:e.target.value})}/></Field>
           <Field t="Details"><textarea value={modal.reason||''} onChange={e=>setModal({...modal,reason:e.target.value})}/></Field>
           <Field t="Date"><input required type="date" value={modal.event_date} onChange={e=>setModal({...modal,event_date:e.target.value})}/></Field>
         </>
