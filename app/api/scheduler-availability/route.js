@@ -21,7 +21,8 @@ export async function GET(req) {
     const snapshot = await sql.begin(async tx => {
       await tx`set transaction isolation level repeatable read read only`;
       const rows = await tx`select id::text, schedule_kind, category, first_name, last_name,
-        monday,tuesday,wednesday,thursday,friday,start_date::text,end_date::text,on_hold
+        monday,tuesday,wednesday,thursday,friday,start_date::text,end_date::text,on_hold,
+        coalesce((to_jsonb(weekly_schedules)->>'active')::boolean,true) as active
         from weekly_schedules where schedule_kind in ('employee','client') order by id`;
       const entries = await tx`select id::text, submitter_type, name, request_type, to_jsonb(call_outs)->>'attendance_start' as attendance_start, to_jsonb(call_outs)->>'attendance_end' as attendance_end
         from call_outs where event_date=${date}::date order by id`;
@@ -37,11 +38,10 @@ export async function GET(req) {
         if(!times.valid) throw new Error('Invalid source schedule');
         return [key,times.ranges.map(({start,end})=>({startTime:format(start),endTime:format(end)}))];
       }));
-      const parsed = parseScheduleTime(row[day] ?? '');
-      if (!parsed.valid) throw new Error('Invalid source schedule');
+
       return {id:row.id, kind:row.schedule_kind, weekly,category:row.category,
         firstName:row.first_name,lastName:row.last_name??'',startDate:row.start_date,endDate:row.end_date,
-        onHold:Boolean(row.on_hold),ranges:parsed.ranges.map(({start,end})=>({startTime:format(start),endTime:format(end)}))};
+        active:row.active!==false,onHold:Boolean(row.on_hold),ranges:weekly[day]??[]};
     });
     const events = [...snapshot.entries.map(row=>({id:'request:'+row.id,kind:row.submitter_type==='Employee'?'employee':'client',
       name:row.name,requestType:row.request_type,startTime:row.attendance_start??null,endTime:row.attendance_end??null})),
