@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useRef,useState} from 'react';
+import CalendarCopyButton,{copySelectedCards} from '../components/CalendarCopyButton';
 import Brand from '../components/Brand';
 import CalendarFilters from '../components/CalendarFilters';
 import {apiRequest} from '../../lib/client-api';
@@ -197,11 +198,11 @@ export default function TeamCalendar(){
 
       <div className="calendar-controls">
         <div className="legend"><i className="recent"/>New in last 24 hours <i className="employee"/>Employee note <i className="parent-note"/>Parent/Client note <i className="note"/>Manager note</div>
-        <div className="calendar-filter-export"><CalendarFilters value={activeFilter} onChange={setActiveFilter}/></div>
+        <div className="calendar-filter-export"><CalendarFilters value={activeFilter} onChange={setActiveFilter}/><CalendarCopyButton key={monthKey(month)+activeFilter} calendarRef={calendarRef} month={monthKey(month)} disabled={loadedMonth!==monthKey(month)}/></div>
       </div>
 
       <div className="week">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day=><b key={day}>{day}</b>)}</div>
-      <div className="calendar" ref={calendarRef}>
+      <div className="calendar" ref={calendarRef} data-month={monthKey(month)} onCopy={copySelectedCards}>
         {cells.map((day,index)=>{
           const date=day?`${monthKey(month)}-${pad(day)}`:'';
           const isToday=date===todayKey;
@@ -214,7 +215,7 @@ export default function TeamCalendar(){
               .filter(entry=>entry.event_date===date&&entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))
               .map(entry=><div className={`event ${entry.submitter_type.toLowerCase()} request${isNew(entry.submitted_at)?' recent':''}`} key={'e'+entry.id}>
                 <small><span>Employee Note</span><span className="event-tags">{isNew(entry.submitted_at)&&<span className="new-tag">★ New</span>}<span className="request-tag">Request</span></span></small>
-                <span className="event-summary">{entry.name}</span> <span className="event-status">{entry.request_type}</span>
+                <span className="event-summary"><strong className="event-title">{entry.name}</strong> <span className="event-status">{entry.request_type}</span></span>
               </div>)}
             {notes
               .filter(note=>note.event_date===date&&noteMatchesFilter(note,activeFilter))
@@ -223,7 +224,7 @@ export default function TeamCalendar(){
                 const categoryClass=category==='Parent/Client Note'?'parent-note':category==='Employee Note'?'employee-note':'manager-note';
                 return <div className={`event note ${categoryClass}${isNew(note.created_at)?' recent':''}`} key={'n'+note.id}>
                   <small><span>{category}</span>{isNew(note.created_at)&&<span className="event-tags"><span className="new-tag">★ New</span></span>}</small>
-                  <span className="event-summary">{note.title}</span> <span className="event-status">{note.note_type}</span>
+                  <span className="event-summary"><strong className="event-title">{note.title}</strong> <span className="event-status">{note.note_type}</span></span>
                 </div>;
               })}
           </>}</div>;

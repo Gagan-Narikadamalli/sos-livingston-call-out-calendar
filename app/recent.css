@@ -77,18 +77,27 @@
   border:1px solid #6f2532;
   color:#fff
 }
+.calendar .event { user-select:text; -webkit-user-select:text }
 .event .event-summary {
-  display:block;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:2px 4px
+}
+.event .event-title {
+  flex:1 1 7ch;
   font-weight:700;
   text-wrap:pretty
 }
 .event .event-status {
-  display:block;
-  margin-top:2px;
+  margin-left:auto;
+  max-width:100%;
+  text-align:right;
   font-size:0.9em;
-  font-weight:500
+  font-weight:600
 }
-@media (min-width:801px) and (max-width:1359px) {
+.event .event-status:not(:empty)::before { content:"—\00a0" }
+@media (min-width:801px) and (max-width:1499px) {
   .calendar .event { padding:5px 4px; font-size:12px }
   .calendar .daytop { flex-wrap:wrap }
 }

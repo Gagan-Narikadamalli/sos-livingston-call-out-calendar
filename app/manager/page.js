@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useRef,useState} from 'react';
+import CalendarCopyButton,{copySelectedCards} from '../components/CalendarCopyButton';
 import Brand from '../components/Brand';
 import CalendarExportButton from '../components/CalendarExportButton';
 import CalendarFilters from '../components/CalendarFilters';
@@ -354,11 +355,11 @@ export default function Manager(){
 
       <div className="calendar-controls">
         <div className="legend"><i className="recent"/>New in last 24 hours <i className="employee"/>Employee note <i className="parent-note"/>Parent/Client note <i className="note"/>Manager note</div>
-        <div className="calendar-filter-export"><CalendarFilters value={activeFilter} onChange={setActiveFilter}/><HolidayManager month={monthKey(month)} dates={holidays} names={holidayNames} disabled={loadedMonth!==monthKey(month)} onSaved={(dates,names)=>{setHolidays(dates);setHolidayNames(names)}}/><CalendarExportButton manager={true} filterEntries={data=>data.filter(entry=>entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))} filterNotes={data=>data.filter(note=>noteMatchesFilter(note,activeFilter))} month={monthKey(month)} location={LOCATION} entries={entries.filter(entry=>entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))} notes={notes.filter(note=>noteMatchesFilter(note,activeFilter))} filterLabel={activeFilter?`${activeFilter} filter`:'All calendar events'} disabled={loadedMonth!==monthKey(month)}/></div>
+        <div className="calendar-filter-export"><CalendarFilters value={activeFilter} onChange={setActiveFilter}/><CalendarCopyButton key={monthKey(month)+activeFilter} calendarRef={calendarRef} month={monthKey(month)} disabled={loadedMonth!==monthKey(month)}/><HolidayManager month={monthKey(month)} dates={holidays} names={holidayNames} disabled={loadedMonth!==monthKey(month)} onSaved={(dates,names)=>{setHolidays(dates);setHolidayNames(names)}}/><CalendarExportButton manager={true} filterEntries={data=>data.filter(entry=>entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))} filterNotes={data=>data.filter(note=>noteMatchesFilter(note,activeFilter))} month={monthKey(month)} location={LOCATION} entries={entries.filter(entry=>entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))} notes={notes.filter(note=>noteMatchesFilter(note,activeFilter))} filterLabel={activeFilter?`${activeFilter} filter`:'All calendar events'} disabled={loadedMonth!==monthKey(month)}/></div>
       </div>
 
       <div className="week">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day=><b key={day}>{day}</b>)}</div>
-      <div className="calendar" ref={calendarRef}>
+      <div className="calendar" ref={calendarRef} data-month={monthKey(month)} onCopy={copySelectedCards}>
         {cells.map((day,index)=>{
           const date=day?`${monthKey(month)}-${pad(day)}`:'';
           const isToday=date===todayKey;
@@ -380,7 +381,7 @@ export default function Manager(){
               .filter(entry=>entry.event_date===date&&entry.submitter_type==='Employee'&&entryMatchesFilter(entry,activeFilter))
               .map(entry=><button className={`event ${entry.submitter_type.toLowerCase()} request${isNew(entry.submitted_at)?' recent':''}`} key={'e'+entry.id} onClick={()=>setModal({...entry,kind:'entry'})}>
                 <small><span>Employee Note</span><span className="event-tags">{isNew(entry.submitted_at)&&<span className="new-tag">★ New</span>}<span className="request-tag">Request</span></span></small>
-                <span className="event-summary">{entry.name}</span> <span className="event-status">{entry.request_type}</span>
+                <span className="event-summary"><strong className="event-title">{entry.name}</strong> <span className="event-status">{entry.request_type}</span></span>
               </button>)}
 
             {notes
@@ -399,7 +400,7 @@ export default function Manager(){
                   range_end:note.event_date,
                 })}>
                   <small><span>{category}</span>{isNew(note.created_at)&&<span className="event-tags"><span className="new-tag">★ New</span></span>}</small>
-                  <span className="event-summary">{note.title}</span> <span className="event-status">{note.note_type}</span>
+                  <span className="event-summary"><strong className="event-title">{note.title}</strong> <span className="event-status">{note.note_type}</span></span>
                 </button>;
               })}
           </>}</div>;
