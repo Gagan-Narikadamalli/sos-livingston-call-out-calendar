@@ -10,22 +10,35 @@ const palette={
 function cardData(card){
   const text=selector=>card.querySelector(selector)?.textContent.trim()||'';
   const category=card.matches('.parent-note,.parent')?'parent':card.matches('.manager-note')?'manager':'employee';
-  const heading=[text('small > span:first-child'),text('.new-tag'),text('.request-tag')].filter(Boolean).join('  ');
-  return {category,lines:[heading,text('.event-title'),text('.event-status')].filter(Boolean)};
+  const heading=text('small > span:first-child');
+  const summary=[text('.event-title'),text('.event-status')].filter(Boolean).join(' - ');
+  return {category,lines:[heading,summary].filter(Boolean)};
 }
 
 
 // Each event occupies a single colored Excel cell with internal line breaks.
 export function clipboardTable(rows){
   const table=document.createElement('table');
+  // Size each copied column for its longest summary. Very long text can wrap
+  // within the same cell without adding any hard breaks to the summary.
+  const widths=[];
+  const measure=document.createElement('canvas').getContext('2d');
+  if(measure)measure.font='bold 10pt Arial';
+  for(const row of rows)row.forEach((item,column)=>{
+    if(!item||item.lines.length<2)return;
+    const pixels=measure?.measureText(item.lines[1]).width??item.lines[1].length*8;
+    widths[column]=Math.max(widths[column]||180,Math.min(540,Math.ceil(pixels*0.75)+20));
+  });
   const plain=rows.map(row=>{
     const tr=table.insertRow();
-    return row.map(item=>{
+    return row.map((item,column)=>{
       const cell=tr.insertCell();
+      const width=widths[column]||180;
+      cell.style.width=width+'pt';
       if(!item)return '';
       const [background,color]=palette[item.category];
       cell.setAttribute('bgcolor',background);
-      cell.setAttribute('style',`background-color:${background};color:${color};vertical-align:top;white-space:normal;font:10pt Arial;width:180pt;mso-number-format:"@"`);
+      cell.setAttribute('style',`background-color:${background};color:${color};vertical-align:top;white-space:normal;font:10pt Arial;width:${width}pt;overflow-wrap:anywhere;mso-number-format:"@"`);
       const lines=item.lines.map(value=>value.replace(/\s+/g,' ').trim());
       lines.forEach((line,index)=>{
         if(index){
